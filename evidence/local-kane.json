@@ -1,11 +1,11 @@
 {
   "format": "deid-test-evidence/1",
-  "generated_at": "2026-12-07T17:54:04.083Z",
+  "generated_at": "2026-12-07T19:15:38.289Z",
   "source": {
-    "commit_at_run": "86c182aaf218b26a1269b76880efe984993677b7",
+    "commit_at_run": "77557224e3f3b47efa1e2d0238d798cb3501d5be",
     "uncommitted_changes": true,
     "tracked_files": 970,
-    "tracked_files_sha256": "c6045a54555c6f7f288cc0a176910591cd768f1844381ba5994cc1354c329c50",
+    "tracked_files_sha256": "2ca1e95f6fef7aa77ea6cf934376cde2b1e1651d252036a187d9ab983cc57149",
     "check_with": "node scripts/tree-hash.mjs"
   },
   "layer": "2: Kane CLI replays every saved test against the page in a real browser",
@@ -32,32 +32,32 @@
     {
       "test": "easy-01-address_test.md",
       "status": "passed",
-      "duration_s": 57
+      "duration_s": 13
     },
     {
       "test": "easy-01-dob_test.md",
       "status": "passed",
-      "duration_s": 66
+      "duration_s": 12
     },
     {
       "test": "easy-01-mrn_test.md",
       "status": "passed",
-      "duration_s": 55
+      "duration_s": 11
     },
     {
       "test": "easy-01-name_test.md",
       "status": "passed",
-      "duration_s": 15
+      "duration_s": 14
     },
     {
       "test": "easy-01-phone_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 12
     },
     {
       "test": "easy-02-address_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 13
     },
     {
       "test": "easy-02-dob_test.md",
@@ -72,12 +72,12 @@
     {
       "test": "easy-02-name_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 10
     },
     {
       "test": "easy-02-phone_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 10
     },
     {
       "test": "easy-02-ssn_test.md",
@@ -92,12 +92,12 @@
     {
       "test": "easy-03-dob_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 12
     },
     {
       "test": "easy-03-name_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 12
     },
     {
       "test": "easy-03-phone_test.md",
@@ -107,7 +107,7 @@
     {
       "test": "easy-03-relative_name_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 11
     },
     {
       "test": "easy-04-address_test.md",
@@ -117,7 +117,7 @@
     {
       "test": "easy-04-dob_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 12
     },
     {
       "test": "easy-04-insurance_id_test.md",
@@ -137,7 +137,7 @@
     {
       "test": "easy-04-phone_test.md",
       "status": "passed",
-      "duration_s": 10
+      "duration_s": 11
     },
     {
       "test": "easy-05-address_test.md",
@@ -177,17 +177,17 @@
     {
       "test": "easy-06-email_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 10
     },
     {
       "test": "easy-06-mrn_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 13
     },
     {
       "test": "easy-06-name_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 11
     },
     {
       "test": "easy-06-phone_test.md",
@@ -197,22 +197,22 @@
     {
       "test": "easy-06-ssn_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 11
     },
     {
       "test": "easy-07-address_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 12
     },
     {
       "test": "easy-07-dob_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 12
     },
     {
       "test": "easy-07-name_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 13
     },
     {
       "test": "easy-07-phone_test.md",
@@ -242,32 +242,32 @@
     {
       "test": "easy-101-insurance_id_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 12
     },
     {
       "test": "easy-101-name_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 12
     },
     {
       "test": "easy-101-phone_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 12
     },
     {
       "test": "easy-101-relative_name_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 11
     },
     {
       "test": "easy-102-address_test.md",
       "status": "passed",
-      "duration_s": 16
+      "duration_s": 15
     },
     {
       "test": "easy-102-dob_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 13
     },
     {
       "test": "easy-102-mrn_test.md",
@@ -297,12 +297,12 @@
     {
       "test": "easy-103-dob_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 11
     },
     {
       "test": "easy-103-insurance_id_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 13
     },
     {
       "test": "easy-103-name_test.md",
@@ -312,17 +312,17 @@
     {
       "test": "easy-103-phone_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 13
     },
     {
       "test": "easy-s16-address_test.md",
       "status": "passed",
-      "duration_s": 9
+      "duration_s": 11
     },
     {
       "test": "easy-s16-dob_test.md",
       "status": "passed",
-      "duration_s": 8
+      "duration_s": 10
     },
     {
       "test": "easy-s16-name_test.md",
@@ -332,27 +332,27 @@
     {
       "test": "easy-s16-ssn_test.md",
       "status": "passed",
-      "duration_s": 9
+      "duration_s": 14
     },
     {
       "test": "easy-s17-address_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 16
     },
     {
       "test": "easy-s17-dob_test.md",
       "status": "passed",
-      "duration_s": 9
+      "duration_s": 14
     },
     {
       "test": "easy-s17-name_test.md",
       "status": "passed",
-      "duration_s": 10
+      "duration_s": 11
     },
     {
       "test": "easy-s17-ssn_test.md",
       "status": "passed",
-      "duration_s": 9
+      "duration_s": 10
     },
     {
       "test": "easy-s22-address_test.md",
@@ -362,7 +362,7 @@
     {
       "test": "easy-s22-dob_test.md",
       "status": "passed",
-      "duration_s": 10
+      "duration_s": 11
     },
     {
       "test": "easy-s22-id_number_test.md",
@@ -372,22 +372,22 @@
     {
       "test": "easy-s22-name_test.md",
       "status": "passed",
-      "duration_s": 10
+      "duration_s": 11
     },
     {
       "test": "easy-s22-ssn_test.md",
       "status": "passed",
-      "duration_s": 9
+      "duration_s": 12
     },
     {
       "test": "hard-01-address_test.md",
       "status": "passed",
-      "duration_s": 10
+      "duration_s": 14
     },
     {
       "test": "hard-01-name_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 15
     },
     {
       "test": "hard-01-phone_test.md",
@@ -397,7 +397,7 @@
     {
       "test": "hard-01-relative_name_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 13
     },
     {
       "test": "hard-02-address_test.md",
@@ -407,62 +407,62 @@
     {
       "test": "hard-02-dob_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 14
     },
     {
       "test": "hard-02-name_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 15
     },
     {
       "test": "hard-02-phone_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 12
     },
     {
       "test": "hard-02-relative_name_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 15
     },
     {
       "test": "hard-03-address_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 14
     },
     {
       "test": "hard-03-dob_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 15
     },
     {
       "test": "hard-03-mrn_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 15
     },
     {
       "test": "hard-03-name_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 15
     },
     {
       "test": "hard-03-phone_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 12
     },
     {
       "test": "hard-03-relative_name_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 13
     },
     {
       "test": "hard-04-address_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 14
     },
     {
       "test": "hard-04-dob_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 15
     },
     {
       "test": "hard-04-name_test.md",
@@ -477,17 +477,17 @@
     {
       "test": "hard-04-relative_name_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 12
     },
     {
       "test": "hard-04-ssn_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 16
     },
     {
       "test": "hard-05-address_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 15
     },
     {
       "test": "hard-05-dob_test.md",
@@ -497,7 +497,7 @@
     {
       "test": "hard-05-email_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 13
     },
     {
       "test": "hard-05-name_test.md",
@@ -507,7 +507,7 @@
     {
       "test": "hard-05-phone_test.md",
       "status": "passed",
-      "duration_s": 15
+      "duration_s": 14
     },
     {
       "test": "hard-05-relative_name_test.md",
@@ -517,7 +517,7 @@
     {
       "test": "hard-06-address_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 15
     },
     {
       "test": "hard-06-dob_test.md",
@@ -527,27 +527,27 @@
     {
       "test": "hard-06-name_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 15
     },
     {
       "test": "hard-06-phone_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 14
     },
     {
       "test": "hard-06-relative_name_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 13
     },
     {
       "test": "hard-101-address_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 14
     },
     {
       "test": "hard-101-dob_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 13
     },
     {
       "test": "hard-101-name_test.md",
@@ -557,27 +557,27 @@
     {
       "test": "hard-101-phone_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 13
     },
     {
       "test": "hard-101-relative_name_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 12
     },
     {
       "test": "hard-102-address_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 12
     },
     {
       "test": "hard-102-dob_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 13
     },
     {
       "test": "hard-102-phone_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 13
     },
     {
       "test": "hard-103-address_test.md",
@@ -587,22 +587,22 @@
     {
       "test": "hard-103-dob_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 15
     },
     {
       "test": "hard-103-email_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 15
     },
     {
       "test": "hard-103-name_test.md",
       "status": "passed",
-      "duration_s": 16
+      "duration_s": 15
     },
     {
       "test": "hard-103-phone_test.md",
       "status": "passed",
-      "duration_s": 15
+      "duration_s": 14
     },
     {
       "test": "hard-103-relative_name_test.md",
@@ -642,7 +642,7 @@
     {
       "test": "medium-02-dob_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 11
     },
     {
       "test": "medium-02-mrn_test.md",
@@ -662,12 +662,12 @@
     {
       "test": "medium-02-relative_name_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 14
     },
     {
       "test": "medium-03-address_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 14
     },
     {
       "test": "medium-03-dob_test.md",
@@ -677,17 +677,17 @@
     {
       "test": "medium-03-email_test.md",
       "status": "passed",
-      "duration_s": 16
+      "duration_s": 22
     },
     {
       "test": "medium-03-name_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 16
     },
     {
       "test": "medium-03-phone_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 12
     },
     {
       "test": "medium-03-relative_name_test.md",
@@ -702,12 +702,12 @@
     {
       "test": "medium-04-name_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 11
     },
     {
       "test": "medium-04-phone_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 12
     },
     {
       "test": "medium-04-relative_name_test.md",
@@ -722,12 +722,12 @@
     {
       "test": "medium-05-address_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 11
     },
     {
       "test": "medium-05-dob_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 13
     },
     {
       "test": "medium-05-name_test.md",
@@ -752,12 +752,12 @@
     {
       "test": "medium-06-dob_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 11
     },
     {
       "test": "medium-06-name_test.md",
       "status": "passed",
-      "duration_s": 11
+      "duration_s": 13
     },
     {
       "test": "medium-06-phone_test.md",
@@ -767,7 +767,7 @@
     {
       "test": "medium-06-relative_name_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 13
     },
     {
       "test": "medium-07-address_test.md",
@@ -782,7 +782,7 @@
     {
       "test": "medium-07-email_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 12
     },
     {
       "test": "medium-07-mrn_test.md",
@@ -792,37 +792,37 @@
     {
       "test": "medium-07-name_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 12
     },
     {
       "test": "medium-07-phone_test.md",
       "status": "passed",
-      "duration_s": 16
+      "duration_s": 13
     },
     {
       "test": "medium-07-relative_name_test.md",
       "status": "passed",
-      "duration_s": 15
+      "duration_s": 13
     },
     {
       "test": "medium-101-address_test.md",
       "status": "passed",
-      "duration_s": 15
+      "duration_s": 13
     },
     {
       "test": "medium-101-dob_test.md",
       "status": "passed",
-      "duration_s": 16
+      "duration_s": 13
     },
     {
       "test": "medium-101-mrn_test.md",
       "status": "passed",
-      "duration_s": 15
+      "duration_s": 14
     },
     {
       "test": "medium-101-name_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 13
     },
     {
       "test": "medium-101-phone_test.md",
@@ -837,32 +837,32 @@
     {
       "test": "medium-102-address_test.md",
       "status": "passed",
-      "duration_s": 16
+      "duration_s": 14
     },
     {
       "test": "medium-102-dob_test.md",
       "status": "passed",
-      "duration_s": 15
+      "duration_s": 12
     },
     {
       "test": "medium-102-email_test.md",
       "status": "passed",
-      "duration_s": 14
+      "duration_s": 13
     },
     {
       "test": "medium-102-name_test.md",
       "status": "passed",
-      "duration_s": 16
+      "duration_s": 15
     },
     {
       "test": "medium-102-phone_test.md",
       "status": "passed",
-      "duration_s": 16
+      "duration_s": 14
     },
     {
       "test": "medium-102-relative_name_test.md",
       "status": "passed",
-      "duration_s": 15
+      "duration_s": 14
     },
     {
       "test": "medium-103-address_test.md",
@@ -882,32 +882,32 @@
     {
       "test": "medium-103-relative_name_test.md",
       "status": "passed",
-      "duration_s": 15
+      "duration_s": 14
     },
     {
       "test": "medium-103-ssn_test.md",
       "status": "passed",
-      "duration_s": 15
+      "duration_s": 13
     },
     {
       "test": "medium-104-address_test.md",
       "status": "passed",
-      "duration_s": 15
+      "duration_s": 14
     },
     {
       "test": "medium-104-dob_test.md",
       "status": "passed",
-      "duration_s": 16
+      "duration_s": 15
     },
     {
       "test": "medium-104-email_test.md",
       "status": "passed",
-      "duration_s": 15
+      "duration_s": 14
     },
     {
       "test": "medium-104-insurance_id_test.md",
       "status": "passed",
-      "duration_s": 18
+      "duration_s": 17
     },
     {
       "test": "medium-104-name_test.md",
@@ -917,7 +917,7 @@
     {
       "test": "medium-104-phone_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 12
     },
     {
       "test": "medium-104-relative_name_test.md",
@@ -932,27 +932,27 @@
     {
       "test": "ui-assurance-record_test.md",
       "status": "passed",
-      "duration_s": 17
+      "duration_s": 16
     },
     {
       "test": "ui-batch-view_test.md",
       "status": "passed",
-      "duration_s": 18
+      "duration_s": 16
     },
     {
       "test": "ui-download_test.md",
       "status": "passed",
-      "duration_s": 10
+      "duration_s": 11
     },
     {
       "test": "ui-file-list_test.md",
       "status": "passed",
-      "duration_s": 20
+      "duration_s": 21
     },
     {
       "test": "ui-menu-batch_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 14
     },
     {
       "test": "ui-menu-details_test.md",
@@ -962,22 +962,22 @@
     {
       "test": "ui-menu-record_test.md",
       "status": "passed",
-      "duration_s": 12
+      "duration_s": 13
     },
     {
       "test": "ui-ocr-scan_test.md",
       "status": "passed",
-      "duration_s": 108
+      "duration_s": 109
     },
     {
       "test": "ui-paste-several_test.md",
       "status": "passed",
-      "duration_s": 25
+      "duration_s": 23
     },
     {
       "test": "ui-scan-clears-text_test.md",
       "status": "passed",
-      "duration_s": 13
+      "duration_s": 12
     },
     {
       "test": "ui-start-over_test.md",
@@ -987,12 +987,12 @@
     {
       "test": "upload-csv-01_test.md",
       "status": "passed",
-      "duration_s": 40
+      "duration_s": 41
     },
     {
       "test": "upload-docx-03_test.md",
       "status": "passed",
-      "duration_s": 26
+      "duration_s": 25
     },
     {
       "test": "upload-pdf-01_test.md",

@@ -156,10 +156,31 @@ const SHORT_FORMS: &[(&str, &[&str])] = &[
 ];
 
 /// Patterns that introduce a person. Each captures the name as `n`.
-static INTRODUCTIONS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
-    let name = name();
-    let strong = strong_name();
-    [
+static INTRODUCTIONS: LazyLock<Vec<Regex>> =
+    LazyLock::new(|| compile(introductions(&name(), &strong_name(), false)));
+
+/// The same patterns for a name printed in capitals: `Name: ELEANOR CARTER`,
+/// `his son, PETER KOWALCZYK`. Two or three words are required, and
+/// [`caps_name_words`] checks each one, because a single word in capitals is
+/// as likely to be an abbreviation (`calls EMS`).
+static CAPS_INTRODUCTIONS: LazyLock<Vec<Regex>> =
+    LazyLock::new(|| compile(introductions(CAPS_NAME, CAPS_NAME, true)));
+
+/// Two or three name words in capitals.
+const CAPS_NAME: &str = r"[A-Z][A-Z'’-]{2,}(?:[ ][A-Z][A-Z'’-]{2,}){1,2}\b";
+
+fn compile(patterns: Vec<String>) -> Vec<Regex> {
+    patterns
+        .iter()
+        .map(|p| Regex::new(p).expect("introduction pattern is valid"))
+        .collect()
+}
+
+/// The introducing patterns, with `name` and `strong` as the shape of the
+/// name. In capitals, a name in bare parentheses is not taken: `(NYHA CLASS
+/// III)` and `(GOLD STAGE)` have that shape.
+fn introductions(name: &str, strong: &str, capitals: bool) -> Vec<String> {
+    let mut patterns = vec![
         // Name: Eleanor Carter / Emergency Contact: Anil Raman (husband)
         format!(r"(?m){LABEL_START}(?:{NAME_LABEL})[ \t]*:[ \t]*(?:{TITLE}[ ])?(?P<n>{name})"),
         // The same label and its value in two table cells. A table header such
@@ -207,12 +228,12 @@ static INTRODUCTIONS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
         ),
         // J. R. Abernathy-Cole (goes by June) / (James T. Holloway Jr.) / (Tran Thi Bao, you saw me)
         format!(r"(?P<n>{strong})[ ]\((?:goes by|known as|aka|legal name)\b"),
-        format!(r"\((?P<n>{strong})[,)]"),
-    ]
-    .iter()
-    .map(|p| Regex::new(p).expect("introduction pattern is valid"))
-    .collect()
-});
+    ];
+    if !capitals {
+        patterns.push(format!(r"\((?P<n>{strong})[,)]"));
+    }
+    patterns
+}
 
 /// A surname spelled out letter by letter: `last name spelled O-S-E-I`.
 static SPELLED: LazyLock<Regex> = LazyLock::new(|| {
@@ -280,6 +301,44 @@ fn title_case(upper: &str) -> String {
     }
 }
 
+/// Words in capitals that an introducing phrase can be followed by without
+/// naming anyone: `Spoke with ICU TEAM`, `his wife HAS DIABETES`,
+/// `Name: ELEANOR CARTER DOB`.
+const CAPS_NOT_A_NAME: &[&str] = &[
+    "ICU", "EMS", "NYHA", "GOLD", "CLASS", "STAGE", "TEAM", "STAFF", "NURSE", "DOCTOR", "FAMILY",
+    "PATIENT", "RECORD", "NOTE", "HAS", "HAD", "WAS", "NOT", "AND", "THE", "FOR", "WITH",
+    "ARE", "WILL", "DOB", "MRN", "SSN", "AGE", "SEX", "MALE", "FEMALE", "HOME", "CELL", "WORK",
+    "PHONE", "ADDRESS", "UNKNOWN", "DECEASED", "ALIVE", "HISTORY", "NEGATIVE", "POSITIVE",
+];
+
+/// The name words of a name printed in capitals, or nothing if it is not one.
+/// Words are taken from the front while they look like name words, and at
+/// least two are needed: `ELEANOR CARTER DOB` gives `ELEANOR CARTER`, and
+/// `ICU TEAM` gives nothing.
+fn caps_name_words(phrase: &str) -> Option<Vec<&str>> {
+    let words: Vec<&str> = phrase
+        .split(' ')
+        .take_while(|w| looks_like_a_caps_name(w) && !CAPS_NOT_A_NAME.contains(w))
+        .collect();
+    (words.len() >= 2).then_some(words)
+}
+
+/// `O'BRIEN` -> `O'Brien`, `ADEBAYO-WALSH` -> `Adebayo-Walsh`: a capital
+/// after an apostrophe or a hyphen, as the name would be written in a sentence.
+fn title_case_name(upper: &str) -> String {
+    let mut out = String::new();
+    let mut start = true;
+    for c in upper.chars() {
+        if start {
+            out.push(c);
+        } else {
+            out.extend(c.to_lowercase());
+        }
+        start = !c.is_alphabetic();
+    }
+    out
+}
+
 /// Matches a name word on its own, and as a family plural (`the Whitmores`).
 fn whole_word(word: &str) -> Regex {
     Regex::new(&format!(r"\b{}(?:e?s)?\b", regex::escape(word)))
@@ -331,6 +390,26 @@ fn find(text: &str) -> Found {
                     phrases.push(format!("{first}.{middle}."));
                     phrases.push(format!("{first}. {middle}."));
                 }
+            }
+        }
+    }
+
+    // A name in capitals is removed as printed, and as it would be written
+    // later in a sentence: `GRACE WHITFIELD ... If Grace cannot be reached`.
+    for pattern in CAPS_INTRODUCTIONS.iter() {
+        for caps in pattern.captures_iter(text) {
+            let Some(parts) = caps_name_words(caps["n"].trim()) else {
+                continue;
+            };
+            let phrase = parts.join(" ");
+            if !phrases.contains(&phrase) {
+                phrases.push(phrase);
+            }
+            for part in parts {
+                if !words.iter().any(|w| w == part) {
+                    words.push(part.to_string());
+                }
+                add_word(&mut words, &title_case_name(part));
             }
         }
     }
@@ -627,6 +706,50 @@ mod tests {
             "She prefers Tylenol to Ibuprofen.",
             "Test\tResult\nPatient\tStable",
             "Timolol Eye Drops, OD twice daily.",
+        ] {
+            assert_eq!(mask(text), text);
+        }
+    }
+
+    #[test]
+    fn names_printed_in_capitals() {
+        assert_eq!(mask("Name: ELEANOR CARTER\nDOB: x"), "Name: [NAME]\nDOB: x");
+        assert_eq!(
+            mask("Emergency Contact: ANIL RAMAN (husband), x"),
+            "Emergency Contact: [NAME] (husband), x"
+        );
+        assert_eq!(
+            mask("This 81-year-old man, BERNARD KOWALCZYK, was admitted. Bernard is better."),
+            "This 81-year-old man, [NAME], was admitted. [NAME] is better."
+        );
+        assert_eq!(
+            mask("Discharged to his son, PETER KOWALCZYK, at home. Peter's phone is x."),
+            "Discharged to his son, [NAME], at home. [NAME]'s phone is x."
+        );
+        assert_eq!(
+            mask("GRACE WHITFIELD is a 72-year-old woman. If Grace cannot be reached, call."),
+            "[NAME] is a 72-year-old woman. If [NAME] cannot be reached, call."
+        );
+        assert_eq!(
+            mask(r#"known on the unit as "BIG JIM" today"#),
+            r#"known on the unit as "[NAME]" today"#
+        );
+        assert_eq!(mask("Patient: SEAN O'BRIEN. O'Brien agrees."), "Patient: [NAME]. [NAME] agrees.");
+        // A word that is not a name ends the name.
+        assert_eq!(mask("Name: ELEANOR CARTER DOB 1/2"), "Name: [NAME] DOB 1/2");
+    }
+
+    #[test]
+    fn capitals_that_are_not_names_are_kept() {
+        for text in [
+            "PATIENT RECORD\nName: x",
+            "Spoke with ICU TEAM about the plan.",
+            "Dyspnea (NYHA CLASS III) and COPD (GOLD STAGE 4).",
+            "Mother, HAS DIABETES and hypertension.",
+            "Father, DECEASED AGE 70.",
+            "Patient: COPD, CHF",
+            "Spoke with EMS on arrival.",
+            "Met with FAMILY MEETING today.",
         ] {
             assert_eq!(mask(text), text);
         }
