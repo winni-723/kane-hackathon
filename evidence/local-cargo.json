@@ -1,11 +1,11 @@
 {
   "format": "deid-test-evidence/1",
-  "generated_at": "2026-11-28T05:51:50.532Z",
+  "generated_at": "2026-12-07T17:31:48.669Z",
   "source": {
-    "commit_at_run": "028480b2cd6382a9d5c1b807cbe0b0ca10011196",
+    "commit_at_run": "86c182aaf218b26a1269b76880efe984993677b7",
     "uncommitted_changes": true,
-    "tracked_files": 652,
-    "tracked_files_sha256": "e4fa1d51cd5eb6b0092d3b39670f2a52170161c58b980cd89eebec037437b176",
+    "tracked_files": 970,
+    "tracked_files_sha256": "c6045a54555c6f7f288cc0a176910591cd768f1844381ba5994cc1354c329c50",
     "check_with": "node scripts/tree-hash.mjs"
   },
   "layer": "1: answer keys, build, clippy, cargo test, browser engine equals native, tsc",
@@ -16,6 +16,10 @@
   "steps": [
     {
       "name": "fixtures",
+      "status": "pass"
+    },
+    {
+      "name": "redteam-records",
       "status": "pass"
     },
     {
@@ -56,7 +60,7 @@
     }
   ],
   "rust_tests": {
-    "passed": 153,
+    "passed": 154,
     "failed": 0
   }
 }

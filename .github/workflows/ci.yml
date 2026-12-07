@@ -28,6 +28,7 @@ jobs:
           node scripts/validate-fixtures.mjs tests/fixtures
           node scripts/validate-fixtures.mjs tests/heldout
           node scripts/validate-fixtures.mjs tests/synthea
+          node scripts/gen-redteam.mjs --check
       - name: Clippy
         id: clippy
         run: cargo clippy --all-targets -- -D warnings
@@ -41,6 +42,7 @@ jobs:
           cargo test --test documents_test -- --nocapture scoreboard
           cargo test --test pdf_test -- --nocapture scoreboard
           cargo test --test ocr_test -- --nocapture scoreboard
+          cargo test --test redteam_test -- --nocapture scoreboard
       - name: Clippy, the engine built for the browser
         id: clippy-wasm
         run: |

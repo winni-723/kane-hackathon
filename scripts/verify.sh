@@ -60,6 +60,7 @@ stop_server() { taskkill //F //IM deid-server.exe > /dev/null 2>&1 || pkill -f d
 echo "== Layer 1"
 stop_server   # the running binary would block the rebuild on Windows
 step fixtures node scripts/validate-fixtures.mjs
+step redteam-records node scripts/gen-redteam.mjs --check
 step build    cargo build
 step clippy   cargo clippy --all-targets -- -D warnings
 step test     cargo test
