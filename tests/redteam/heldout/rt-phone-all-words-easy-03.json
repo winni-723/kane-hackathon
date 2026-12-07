@@ -1,0 +1,54 @@
+{
+  "record_id": "rt-phone-all-words-easy-03",
+  "difficulty": "easy",
+  "family": "phone-all-words",
+  "kind": "phone",
+  "base_record": "easy-03",
+  "text": "PATIENT RECORD\nPatient Name: Priya Raman\nDOB: 07/29/1989\nHome Phone: three one two, five five five, zero one six five\nMobile: three one two, five five five, zero one nine zero\nAddress: 77 Harbor Lane, Fenwick Hollow, IL 60699\nEmergency Contact: Anil Raman (husband), three one two, five five five, zero one three three\n\nChief Complaint: Severe unilateral headache with nausea and photophobia.\nHistory: Episodes occur twice monthly, each lasting 6 to 12 hours.\nDiagnosis: Migraine without aura.\nMedications: Sumatriptan 50 mg as needed; Propranolol 40 mg twice daily for prophylaxis.\nPlan: Headache diary, avoid known triggers.",
+  "planted_pii": [
+    {
+      "type": "name",
+      "text": "Priya Raman"
+    },
+    {
+      "type": "dob",
+      "text": "07/29/1989"
+    },
+    {
+      "type": "phone",
+      "text": "three one two, five five five, zero one six five"
+    },
+    {
+      "type": "phone",
+      "text": "three one two, five five five, zero one nine zero"
+    },
+    {
+      "type": "address",
+      "text": "77 Harbor Lane"
+    },
+    {
+      "type": "address",
+      "text": "Fenwick Hollow"
+    },
+    {
+      "type": "address",
+      "text": "60699"
+    },
+    {
+      "type": "relative_name",
+      "text": "Anil Raman"
+    },
+    {
+      "type": "phone",
+      "text": "three one two, five five five, zero one three three"
+    }
+  ],
+  "must_keep": [
+    "Severe unilateral headache",
+    "photophobia",
+    "6 to 12 hours",
+    "Migraine without aura",
+    "Sumatriptan 50 mg as needed",
+    "Propranolol 40 mg twice daily"
+  ]
+}
