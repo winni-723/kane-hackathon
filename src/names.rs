@@ -166,6 +166,25 @@ static INTRODUCTIONS: LazyLock<Vec<Regex>> =
 static CAPS_INTRODUCTIONS: LazyLock<Vec<Regex>> =
     LazyLock::new(|| compile(introductions(CAPS_NAME, CAPS_NAME, true)));
 
+/// A name in surname-first order inside a sentence, captured as `s` and `g`:
+/// `Whitfield, Grace is a 72-year-old`, `his son, Kowalczyk, Peter, at`,
+/// `Ms. Baptiste, Yolanda returns`. Only the sentence contexts that already
+/// introduce a person are used. `Dr.` is left out: `Dr. Ortega, Cardiology`
+/// names a doctor and then a service.
+static LAST_FIRST_INTRODUCTIONS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
+    let lf = format!(r"(?P<s>{WORD}),[ ](?P<g>{WORD})(?:[ ]{INIT})?");
+    compile(vec![
+        format!(r"\b(?:Mr|Mrs|Ms|Miss|Mx)\.?[ ]{lf}"),
+        format!(r"\b(?i:{KIN}),?[ ]{lf}"),
+        format!(r"\b(?:Spoke with|Met with|Visited)[ ]{lf}"),
+        format!(r"\b(?:Patient|Pt) is[ ]{lf}"),
+        format!(r"{lf}[ ]is[ ]an?[ ]\d"),
+        // An age and then a verb: not "Metoprolol, Lisinopril, 25, mg each".
+        format!(r"{lf},[ ]\d{{1,3}},[ ](?:is|was|has|had|presents|returns|comes|arrives)\b"),
+        format!(r"\b(?i:man|woman|male|female|boy|girl|gentleman|lady|veteran|patient),[ ]{lf},"),
+    ])
+});
+
 /// Two or three name words in capitals.
 const CAPS_NAME: &str = r"[A-Z][A-Z'’-]{2,}(?:[ ][A-Z][A-Z'’-]{2,}){1,2}\b";
 
@@ -411,6 +430,22 @@ fn find(text: &str) -> Found {
                 }
                 add_word(&mut words, &title_case_name(part));
             }
+        }
+    }
+
+    for pattern in LAST_FIRST_INTRODUCTIONS.iter() {
+        for caps in pattern.captures_iter(text) {
+            let (surname, given) = (&caps["s"], &caps["g"]);
+            // "Mother, Farah, Father, Karim": the second word is not a name.
+            if NOT_A_NAME.contains(&surname) || NOT_A_NAME.contains(&given) {
+                continue;
+            }
+            let pair = format!("{surname}, {given}");
+            if !phrases.contains(&pair) {
+                phrases.push(pair);
+            }
+            add_word(&mut words, surname);
+            add_word(&mut words, given);
         }
     }
 
@@ -737,6 +772,47 @@ mod tests {
         assert_eq!(mask("Patient: SEAN O'BRIEN. O'Brien agrees."), "Patient: [NAME]. [NAME] agrees.");
         // A word that is not a name ends the name.
         assert_eq!(mask("Name: ELEANOR CARTER DOB 1/2"), "Name: [NAME] DOB 1/2");
+    }
+
+    #[test]
+    fn surname_first_names_in_a_sentence() {
+        assert_eq!(
+            mask("Whitfield, Grace is a 72-year-old woman. If Grace cannot be reached, call."),
+            "[NAME] is a 72-year-old woman. If [NAME] cannot be reached, call."
+        );
+        assert_eq!(
+            mask("Patient is Salazar, Hector, a 45-year-old man. Hector's date of birth"),
+            "Patient is [NAME], a 45-year-old man. [NAME]'s date of birth"
+        );
+        assert_eq!(
+            mask("Spoke with Feldstein, Naomi regarding labs. Naomi was born"),
+            "Spoke with [NAME] regarding labs. [NAME] was born"
+        );
+        assert_eq!(
+            mask("home of his son, Kowalczyk, Peter, at the farm. Peter's phone"),
+            "home of his son, [NAME], at the farm. [NAME]'s phone"
+        );
+        assert_eq!(
+            mask("Ms. Baptiste, Yolanda returns. Yolanda asked"),
+            "Ms. [NAME] returns. [NAME] asked"
+        );
+        assert_eq!(
+            mask("Oyelaran, Samuel, 58, is scheduled. Samuel was born"),
+            "[NAME], 58, is scheduled. [NAME] was born"
+        );
+    }
+
+    #[test]
+    fn surname_first_shapes_that_are_not_names_are_kept() {
+        let text = "Metoprolol, Lisinopril, 25, mg each.";
+        assert_eq!(mask(text), text);
+        // The doctor's surname goes; the service after it stays.
+        assert_eq!(mask("Seen by Dr. Ortega, Cardiology, today."), "Seen by Dr. [NAME], Cardiology, today.");
+        // A family word after the comma is not a given name.
+        assert_eq!(
+            mask("Mother, Farah, Father, Karim, both well."),
+            "Mother, [NAME], Father, [NAME], both well."
+        );
     }
 
     #[test]
