@@ -17,9 +17,19 @@ use std::sync::LazyLock;
 ///
 /// The 3-then-4 digit shape is what keeps it from touching SSNs (3-2-4),
 /// dates, record numbers, doses and blood pressures.
+///
+/// Ten digits with nothing between them (`5085550114`) are taken when they
+/// have a US number's shape: the area code and the exchange each start with
+/// 2-9. No dose, lab value or date runs to ten digits; a ten-digit number
+/// that is not a phone (a provider's NPI, an accession number) is an
+/// identifier too. Record numbers are masked before this runs, so they keep
+/// their own label.
 static PHONE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?:\+?1[\s.-]?)?(?:\(\d{3}\)\s?|\b\d{3}[\s.-])?\b\d{3}[\s.-]\d{4}\b")
-        .expect("phone pattern is valid")
+    Regex::new(concat!(
+        r"(?:\+?1[\s.-]?)?(?:\(\d{3}\)\s?|\b\d{3}[\s.-])?\b\d{3}[\s.-]\d{4}\b",
+        r"|\b[2-9]\d{2}[2-9]\d{6}\b",
+    ))
+    .expect("phone pattern is valid")
 });
 
 /// Web addresses (HIPAA Safe Harbor lists URLs among the identifiers): a
@@ -613,6 +623,34 @@ mod tests {
         ] {
             let out = process(&format!("Phone: {phone} (home)"));
             assert_eq!(out, "Phone: [PHONE] (home)", "format: {phone}");
+        }
+    }
+
+    #[test]
+    fn masks_ten_digit_phones_with_no_separators() {
+        assert_eq!(
+            process("If she cannot be reached, call her at 5085550114."),
+            "If she cannot be reached, call her at [PHONE]."
+        );
+        assert_eq!(
+            process("Emergency Contact: wife, 3125550133\nMobile: 6125550129"),
+            "Emergency Contact: wife, [PHONE]\nMobile: [PHONE]"
+        );
+        assert_eq!(process("MRN: 4820019375"), "MRN: [MRN]");
+    }
+
+    #[test]
+    fn numbers_that_are_not_ten_digit_phones_are_kept() {
+        for text in [
+            "Lot 0125550114 expires in May.",    // starts with 0
+            "Ref 1125550114 on the requisition.", // starts with 1
+            "Exchange 5081550114 is not a phone shape.",
+            "Specimen 50855501149 (eleven digits).",
+            "Specimen 508555011 (nine digits).",
+            "Collected 03142026 at 0800.",
+            "Platelets 210 x10^3/uL, WBC 7.2, BP 128/84.",
+        ] {
+            assert_eq!(process(text), text);
         }
     }
 
