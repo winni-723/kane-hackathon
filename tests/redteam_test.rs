@@ -7,6 +7,9 @@
 //! still there. Training families print each leak so the defender can read
 //! it; held-out families print totals only and are never tuned for.
 //!
+//! Gates: every record of a family in `GATES` must stay clean, and no kept
+//! term may be lost in either split. Held-out identifiers are only measured.
+//!
 //! Scoreboard: `cargo test --test redteam_test -- --nocapture scoreboard`
 
 use deid_server::engine;
@@ -173,6 +176,71 @@ fn print_table(title: &str, families: &BTreeMap<String, Tally>) {
         100.0 - pct(total.attacked_removed, total.attacked),
         100.0 - pct(total.kept, total.keep)
     );
+}
+
+/// Training families the defender has closed: every record in them must stay
+/// clean (no identifier left, no kept term lost). Only ever add to this list.
+const GATES: &[&str] = &[
+    "address-abbreviated",
+    "address-capitals",
+    "decoy-terms",
+    "dob-abbreviated-month",
+    "dob-day-first-dashes",
+    "dob-day-month-year",
+    "email-capitals",
+    "mrn-label-med-rec",
+    "name-capitals",
+    "name-last-first",
+    "name-middle-initial",
+    "phone-bare-digits",
+    "phone-extension",
+    "phone-slash",
+    "ssn-no-dashes",
+];
+
+#[test]
+fn gated_families_stay_clean() {
+    let records = load("train");
+    for family in GATES {
+        assert!(records.iter().any(|a| a.family == *family), "no training records for gated family {family}");
+    }
+    let mut failures = Vec::new();
+    for attack in records.iter().filter(|a| GATES.contains(&a.family.as_str())) {
+        let out = engine::process(&attack.text);
+        for (kind, text) in &attack.planted {
+            if out.contains(text.as_str()) {
+                failures.push(format!("{} ({}) leaked {kind}: {text}", attack.id, attack.family));
+            }
+        }
+        for keep in &attack.must_keep {
+            if !out.contains(keep.as_str()) {
+                failures.push(format!("{} ({}) lost: {keep}", attack.id, attack.family));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "gated red-team families are no longer clean:\n{}", failures.join("\n"));
+}
+
+/// Medical content and decoys survive in every record, held out included. A
+/// held-out failure gives only the count, never the record or the term.
+#[test]
+fn kept_terms_are_never_lost() {
+    for split in ["train", "heldout"] {
+        let mut lost = Vec::new();
+        for attack in load(split) {
+            let out = engine::process(&attack.text);
+            for keep in &attack.must_keep {
+                if !out.contains(keep.as_str()) {
+                    lost.push(format!("{}  lost: {keep}", attack.id));
+                }
+            }
+        }
+        if split == "train" {
+            assert!(lost.is_empty(), "training records lost kept terms:\n{}", lost.join("\n"));
+        } else {
+            assert!(lost.is_empty(), "held-out records lost {} kept term(s)", lost.len());
+        }
+    }
 }
 
 #[test]
