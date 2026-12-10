@@ -1,11 +1,11 @@
 {
   "format": "deid-test-evidence/1",
-  "generated_at": "2026-12-10T02:25:27.064Z",
+  "generated_at": "2026-12-10T03:33:18.234Z",
   "source": {
-    "commit_at_run": "63f933d40843024b9ebe1f0dcdeb56ae2a89651f",
+    "commit_at_run": "2fccf61810df8cd92a1b4be7afdadd8bd056fef9",
     "uncommitted_changes": true,
     "tracked_files": 970,
-    "tracked_files_sha256": "bc6a34885cfd7423b49a73465672c960090a57c4b0b66a134b970259f97731bf",
+    "tracked_files_sha256": "78289295339a2e23aeaca3aa1185e21bb17bd866e03ddd61f4221ab37f934b6c",
     "check_with": "node scripts/tree-hash.mjs"
   },
   "layer": "1: answer keys, build, clippy, cargo test, browser engine equals native, tsc",
@@ -60,7 +60,7 @@
     }
   ],
   "rust_tests": {
-    "passed": 162,
+    "passed": 163,
     "failed": 0
   }
 }

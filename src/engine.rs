@@ -66,10 +66,16 @@ static SSN: LazyLock<Regex> = LazyLock::new(|| {
 /// Medical record numbers. A bare number is ambiguous, so this rule only fires
 /// after a label that says what the number is: `MRN: 00482917`,
 /// `record number is 55801276`, `Chart number 60917734`,
-/// `chart no. was 4471-208-93`. The label is kept; only the number goes.
+/// `chart no. was 4471-208-93`, `Med. Rec. #00482917`. The label is kept;
+/// only the number goes.
+///
+/// `Med rec` alone is also medication reconciliation (`Med rec 2024-11-02`),
+/// so the short label needs `#`, `number` or `no.` after it. `MR#` is left
+/// out: MR is also mitral regurgitation.
 static MRN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(concat!(
-        r"(?P<label>\b(?i:MRN|medical record (?:number|no\.?)|record (?:number|no\.?)|chart (?:number|no\.?)|filed under))",
+        r"(?P<label>\b(?i:MRN|medical record (?:number|no\.?)|record (?:number|no\.?)|chart (?:number|no\.?)|filed under",
+        r"|med\.?[ ]?rec\.?[ ]?(?:#|number\b|no\.?)))",
         r"(?P<join>\s*(?:[:#]|(?i:is|was))?\s*)",
         r"(?P<id>[A-Z]{0,3}-?\d[\d-]{2,}\d)\b",
     ))
@@ -750,6 +756,21 @@ mod tests {
             "social security number [SSN] for enrollment"
         );
         assert_eq!(process("his SSN as 000 12 3456."), "his SSN as [SSN].");
+    }
+
+    #[test]
+    fn masks_record_numbers_after_a_short_med_rec_label() {
+        assert_eq!(process("Med. Rec. #00482917"), "Med. Rec. #[MRN]");
+        assert_eq!(process("Med Rec # 77120345"), "Med Rec # [MRN]");
+        assert_eq!(process("Med. Rec. No. 31058862"), "Med. Rec. No. [MRN]");
+        // Medication reconciliation, not a record number.
+        for text in [
+            "Med rec completed with pharmacy; 12 medications reviewed.",
+            "Med rec 1150 hours, no changes.",
+            "MR 2+ on echo, LVEF 55%.",
+        ] {
+            assert_eq!(process(text), text);
+        }
     }
 
     #[test]
