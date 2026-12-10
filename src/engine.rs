@@ -63,6 +63,19 @@ static SSN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\b\d{3}-\d{2}-\d{4}\b|\b\d{3} \d{2} \d{4}\b").expect("ssn pattern is valid")
 });
 
+/// Nine digits with no separators, after a label that says they are a Social
+/// Security number: `social security number 987654329`, `SSN# 987654329`.
+/// Nine bare digits could be a specimen or accession number, so without the
+/// label they are left alone. The label is kept; only the number goes.
+static LABELLED_SSN_DIGITS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(concat!(
+        r"(?P<label>\b(?i:SSN|social security(?: number| no\.?)?|soc\.?[ ]?sec\.?(?:[ ]?no\.?)?))",
+        r"(?P<join>\s*(?:[:#]|(?i:is|was))?\s*)",
+        r"\b\d{9}\b",
+    ))
+    .expect("labelled ssn pattern is valid")
+});
+
 /// Medical record numbers. A bare number is ambiguous, so this rule only fires
 /// after a label that says what the number is: `MRN: 00482917`,
 /// `record number is 55801276`, `Chart number 60917734`,
@@ -569,6 +582,7 @@ pub fn process(text: &str) -> String {
     let out = URL.replace_all(text, "[URL]");
     let out = EMAIL.replace_all(&out, "[EMAIL]");
     let out = SSN.replace_all(&out, "[SSN]");
+    let out = LABELLED_SSN_DIGITS.replace_all(&out, "${label}${join}[SSN]");
     let out = MRN.replace_all(&out, "${label}${join}[MRN]");
     let out = INSURANCE_ID.replace_all(&out, "${label}${join}[INSURANCE_ID]");
     let out = OTHER_ID.replace_all(&out, "${label}${join}[ID_NUMBER]");
@@ -756,6 +770,23 @@ mod tests {
             "social security number [SSN] for enrollment"
         );
         assert_eq!(process("his SSN as 000 12 3456."), "his SSN as [SSN].");
+    }
+
+    #[test]
+    fn masks_nine_digit_ssns_after_their_label() {
+        assert_eq!(
+            process("use the patient's social security number 987654329 for enrollment"),
+            "use the patient's social security number [SSN] for enrollment"
+        );
+        assert_eq!(process("Her SSN is 987654321."), "Her SSN is [SSN].");
+        assert_eq!(process("soc. sec. no. 987654320"), "soc. sec. no. [SSN]");
+        for text in [
+            "Specimen 987654329 sent to pathology.",
+            "Social security benefits started in 2019.",
+            "SSN on file; card 1234 not scanned.",
+        ] {
+            assert_eq!(process(text), text);
+        }
     }
 
     #[test]
