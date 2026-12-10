@@ -59,6 +59,13 @@ hook 回報失敗時，修程式，不要改答案卷或 Kane 測試，也不要
 - 看分數：`cargo test --test fixtures_test -- --nocapture scoreboard`
 - 已知且刻意不修的漏網：全小寫的姓名、只由一般介系詞引出的姓名（`for Leilani Kahananui`）。修它們會誤遮醫療用語。
 
+### 紅隊（攻擊者與防守者，2026-12-07 起）
+
+- 攻擊者 `scripts/gen-redteam.mjs` 把 20 份開發病歷的個資改寫成引擎沒寫過的形式，一份病歷一種攻擊，產生 `tests/redteam/{train,heldout}/`（315 份，含答案卷）。紀錄與答案卷在引擎第一次跑之前 commit（`86c182a`），不可修改；`node scripts/gen-redteam.mjs --check`（第一層）確認與產生器一致。
+- **訓練組**（15 類）可以逐筆看、可以針對修；**測驗組**（12 類）不可逐筆檢視，也不可針對修，只看總分。
+- 第一輪分數（不要覆蓋）：訓練組外洩 44/185、測驗組 30/135，醫療用語 0 誤遮。六個主題修完後（2026-12-10）訓練組 0/185、測驗組仍 30/135。
+- 第一層測試在 `tests/redteam_test.rs`：`GATES`（訓練組 15 類全部乾淨，只增不減）、`kept_terms_are_never_lost`（兩組的應保留用語都不可遺失；測驗組失敗只報數量）。看分數：`cargo test --test redteam_test -- --nocapture scoreboard`。
+
 ### 研究數據表（擷取）
 
 - `src/extract.rs` 從每份病歷擷取年齡、性別、疾病、用藥。除了「由生日算年齡」之外，一律從**去識別化後的文字**擷取，表格裡不可能出現被遮蔽的個資。

@@ -47,3 +47,37 @@ capitals inside a sentence (7/14), record numbers under the label
 `Med. Rec. #` (0/3), `Last, First` names at the start of a sentence (16/19),
 and an SSN with no dashes after `social security number` (2/3). Every decoy
 was kept.
+
+## After the defense (2026-12-10)
+
+Six commits, one leak theme each, each with unit tests of text the new rule
+must leave alone (all-caps medication lists, `Dr. Ortega, Cardiology`,
+`Med rec completed`, a bare nine-digit specimen number):
+
+| Commit | Theme | Training family |
+|---|---|---|
+| `3f3d1b6` | names in capitals | name-capitals 0/19 -> 19/19 |
+| `05b29e3` | `Last, First` names in a sentence | name-last-first 16/19 -> 19/19 |
+| `63f933d` | ten-digit phones with no separators | phone-bare-digits 7/18 -> 18/18 |
+| `2fccf61` | street addresses in capitals | address-capitals 7/14 -> 14/14 |
+| `d5e2f33` | the label `Med. Rec. #` | mrn-label-med-rec 0/3 -> 3/3 |
+| `62cee5e` | nine-digit SSNs after their label | ssn-no-dashes 2/3 -> 3/3 |
+
+| | Clean records | Attacked identifiers leaked | Kept terms lost |
+|---|---|---|---|
+| Training families, first round | 136/178 | 44/185 (23.8%) | 0/1087 |
+| Training families, after | **178/178** | **0/185** | 0/1087 |
+| Held-out families, first round | 108/137 | 30/135 (22.2%) | 0/851 |
+| Held-out families, after | 108/137 | 30/135 (22.2%) | 0/851 |
+
+The held-out score did not move. Each rule closes the shape it was written
+for and nothing else: a name in capitals is not a date spelled in words, and
+`Med. Rec. #` is not `Patient ID`. A rule-based defender fixes the attacks it
+has seen; an attack it has not seen gets through at about the first round's
+rate. That is the result this split exists to show, and the held-out
+families stay untuned so it remains true.
+
+`GATES` in `tests/redteam_test.rs` now holds all 15 training families: every
+record in them must stay clean (layer 1), and no kept term may be lost in
+either split. With the ten-digit phone rule removed as a control, the gate
+failed and named the leaked numbers.

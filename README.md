@@ -297,6 +297,29 @@ are printed. It shares one layout with the tuning half, so its 99% shows that
 the rules carry over to new names, addresses and drugs in that layout, not to
 new kinds of documents. The first-run column is the honest measure of that.
 
+### Records rewritten to get past it (red team)
+
+An attacker, `scripts/gen-redteam.mjs`, rewrites the identifiers of the
+development records into shapes the engine was not written for: names in
+capitals, `Last, First`, `5085550114`, `18 LARKSPUR LANE`, `Med. Rec. #`,
+dates spelled out, and more, one attack family per record. Two families are
+decoys that add medical terms that only look like identifiers (`Bell's palsy`,
+`BP 128/84`), which must survive. The 315 records and their keys were
+committed before the engine ran on them, and the families are split: the
+defender may read the training families, while the held-out ones print totals
+only and are never tuned for.
+
+| | Records | Attacked identifiers leaked, first round | After six rule fixes |
+|---|---|---|---|
+| Training families | 178 | 44/185 (23.8%) | **0/185** |
+| Held-out families | 137 | 30/135 (22.2%) | 30/135 (22.2%) |
+
+Medical content and decoys lost: 0 of 1,938, at both stages. The training
+families are now gated in layer 1. The held-out number did not move, and
+that is the finding: each rule closes the attack it was written for, and an
+unseen kind of attack gets through at about the first round's rate. Details
+and the six commits: [`tests/redteam/README.md`](tests/redteam/README.md).
+
 ### Word documents
 
 Real records arrive as documents, not as pasted text, and a document has
@@ -459,6 +482,11 @@ unfixed because fixing them would mask medical text:
 - a name introduced only by an ordinary preposition (`an interaction for
   Leilani Kahananui`)
 
+The red-team held-out families make the same point from the other side:
+rewritten into shapes no rule was written for (a date in words, a
+`Patient ID` label, an SSN with dots), 22% of attacked identifiers still get
+through.
+
 The research table is weaker than the de-identification. On its first run
 against held-out records it got 63% of cells right and found the diagnosis
 in 4 of 10: a diagnosis is found when a field or a set phrase introduces
@@ -516,6 +544,9 @@ web/public/models/     the OCR models (CC BY-SA 4.0, attribution in its README)
 tests/fixtures/        20 development records with answer keys
 tests/heldout/         10 held-out records with answer keys
 tests/synthea/         58 Synthea records with answer keys
+scripts/gen-redteam.mjs the attacker: rewrites the development records' identifiers
+tests/redteam/         315 attack records with keys, training and held-out families
+tests/redteam_test.rs  layer 1 red-team gates and scoreboard
 tests/fixtures_test.rs layer 1 answer-key tests and the scoreboards
 tests/kane/            layer 2 Kane tests, generated from the answer keys
 scripts/verify.sh      runs both layers
