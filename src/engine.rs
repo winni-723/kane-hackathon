@@ -373,6 +373,25 @@ static STREET: LazyLock<Regex> = LazyLock::new(|| {
     .expect("street pattern is valid")
 });
 
+/// A street address printed in capitals: `18 LARKSPUR LANE`,
+/// `902 ALAMEDA VERDE AVENUE`. Narrower than [`STREET`], because a
+/// medication list in capitals has the same shape:
+///
+/// - street types are whole words, plus `AVE`, `BLVD`, `HWY` and `PKWY`;
+///   `DR` and `CT` are also delayed release and a scan (`20 MG DR`), and
+///   `WALK` or `RUN` are tests and rhythms (`6 MINUTE WALK`)
+/// - each name word has three letters or more, so `3 DAYS IN A ROW` is not
+///   a street
+static STREET_IN_CAPITALS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(concat!(
+        r"\b\d{1,6}[ ]+(?:[A-Z][A-Z']{2,}[ ]+){1,4}",
+        r"(?:STREET|AVENUE|AVE|ROAD|LANE|DRIVE|COURT|BOULEVARD|BLVD|WAY|CIRCLE|TRAIL|ROW|PLACE",
+        r"|TERRACE|PARKWAY|PKWY|HIGHWAY|HWY|SQUARE|BEND|HOLLOW|CREEK|RIDGE|GROVE|HEIGHTS|LOOP",
+        r"|MEADOWS?|ORCHARD|PIKE|PLAZA|VALLEY|VISTA|CROSSING|COVE|GLEN|HARBOR|LANDING|MANOR)\b",
+    ))
+    .expect("street-in-capitals pattern is valid")
+});
+
 /// A unit within a building: `Apt 4B`, `Unit 12`, `Suite 300`.
 /// Capitalized and followed by a number, so "on the unit as" is not touched.
 static UNIT: LazyLock<Regex> = LazyLock::new(|| {
@@ -558,6 +577,7 @@ pub fn process(text: &str) -> String {
     // Before the street rule, so "Old Mill Pike ... Clinic" is read as a whole.
     let (out, places) = mask_facilities(&out);
     let out = STREET.replace_all(&out, "[ADDRESS]");
+    let out = STREET_IN_CAPITALS.replace_all(&out, "[ADDRESS]");
     let out = UNIT.replace_all(&out, "[ADDRESS]");
     // A town written with its state and ZIP is a town wherever else it appears.
     let towns: Vec<String> = CITY_STATE_ZIP
@@ -938,6 +958,33 @@ mod tests {
             process("lives alone at 18 Larkspur Lane in Dunmore Heights."),
             "lives alone at [ADDRESS] in [CITY]."
         );
+    }
+
+    #[test]
+    fn masks_street_addresses_in_capitals() {
+        assert_eq!(
+            process("She lives alone at 18 LARKSPUR LANE in Dunmore Heights."),
+            "She lives alone at [ADDRESS] in [CITY]."
+        );
+        assert_eq!(
+            process("He lives with him at 902 ALAMEDA VERDE AVENUE, Santa Rilla, CA."),
+            "He lives with him at [ADDRESS], [CITY], CA."
+        );
+        assert_eq!(process("Home: 31 TANNERY ROW"), "Home: [ADDRESS]");
+    }
+
+    #[test]
+    fn medication_lists_in_capitals_are_not_streets() {
+        for text in [
+            "OMEPRAZOLE 20 MG DR DAILY",
+            "6 MINUTE WALK TEST: 310 METERS",
+            "PAIN FOR 3 DAYS IN A ROW",
+            "2 VIEW CHEST CT",
+            "METOPROLOL 25 MG PO BID",
+            "HEAD CT 1 WEEK AGO",
+        ] {
+            assert_eq!(process(text), text);
+        }
     }
 
     #[test]
