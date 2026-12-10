@@ -31,6 +31,10 @@ mkdir -p "$LOCK"
 date > "$LOCK/started"
 trap 'rm -rf "$LOCK"' EXIT
 
+# The files this run verifies. A pass is recorded for the Stop hook only if
+# they are still the same at the end (scripts/hooks/verified-state.mjs).
+started_digest="$(node scripts/hooks/verified-state.mjs digest)"
+
 steps_done=()
 evidence_cargo() {
   node scripts/write-evidence.mjs cargo evidence/local-cargo.json --env local     --steps "$(IFS=,; echo "${steps_done[*]}")" --test-log "$LOG_DIR/layer1-test.log" || true
@@ -123,7 +127,8 @@ if grep -q "chrome slot failed" "$LOG_DIR/layer2-suite.err"; then
   exit 2
 fi
 case $kane_exit in
-  0) echo "BOTH LAYERS PASSED (${#tests[@]} Kane tests)"; exit 0 ;;
+  0) node scripts/hooks/verified-state.mjs record-pass "$started_digest"
+     echo "BOTH LAYERS PASSED (${#tests[@]} Kane tests)"; exit 0 ;;
   2) echo "LAYER 2 DID NOT START (sign-in, Chrome or config; see $LOG_DIR/layer2-suite.err)"; exit 2 ;;
   *) echo "LAYER 2 FAILED (kane exit $kane_exit)"; exit 1 ;;
 esac

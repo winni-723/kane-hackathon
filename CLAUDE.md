@@ -42,7 +42,7 @@ bash scripts/verify.sh
 `.claude/settings.json` 註冊了兩個 hook，閉環不需要手動觸發：
 
 - **PostToolUse（Write|Edit）** → `scripts/hooks/post-edit.mjs`：改到 `src/`、`tests/fixtures_test.rs`、`Cargo.toml` 時跑 `cargo test`；改到 `web/src/`、`web/index.html` 時跑 `tsc`。失敗會以錯誤回報失敗的測試；通過會回報三組資料的分數。用 `target-dev` 建置，不會動到執行中的伺服器。
-- **Stop** → `scripts/hooks/stop-verify.mjs`：引擎、頁面或 Kane 測試自上次完整驗證後有變動時，跑 `bash scripts/verify.sh`。測試失敗會擋下結束並回報 Kane 的說明；Kane 沒有啟動則放行並警告。狀態記在 `.kane-logs/verified.json`。
+- **Stop** → `scripts/hooks/stop-verify.mjs`：引擎、頁面或 Kane 測試自上次完整驗證後有變動時，跑 `bash scripts/verify.sh`。測試失敗會擋下結束並回報 Kane 的說明；Kane 沒有啟動則放行並警告。狀態記在 `.kane-logs/verified.json`。手動跑的 `verify.sh` 兩層都通過、且跑的期間檔案沒變時，也會記下通過（`scripts/hooks/verified-state.mjs`，2026-12-10），hook 就不會把整套 Kane 再跑一次。
 
 hook 回報失敗時，修程式，不要改答案卷或 Kane 測試，也不要為了分數保留會誤遮醫療資訊的規則。
 

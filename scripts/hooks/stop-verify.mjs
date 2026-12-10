@@ -13,43 +13,16 @@
 //
 // If the same failing state is seen twice with no change in between, the agent
 // is let through with a warning rather than held in a loop.
+//
+// A verification run by hand records its own pass (verified-state.mjs), so
+// the hook does not replay the whole Kane suite again on unchanged files.
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
+import { digest as fingerprint, readState, saveState } from "./verified-state.mjs";
 
 const root = resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
-const stateFile = join(root, ".kane-logs", "verified.json");
-
-function files(dir, keep) {
-  const abs = join(root, dir);
-  if (!existsSync(abs)) return [];
-  return readdirSync(abs).flatMap((name) => {
-    const rel = `${dir}/${name}`;
-    if (statSync(join(root, rel)).isDirectory()) return files(rel, keep);
-    return keep(rel) ? [rel] : [];
-  });
-}
-
-const tracked = [
-  ...files("src", () => true),
-  // web/src/engine-wasm/ is built from src/ by verify.sh itself.
-  ...files("web/src", (f) => !f.startsWith("web/src/engine-wasm/")),
-  ...files("vendor", (f) => /\.(rs|toml)$/.test(f)),
-  ...files("tests/kane", (f) => /^tests\/kane\/[^/]+_test\.md$/.test(f)),
-  ...["web/index.html", "Cargo.toml", "tests/fixtures_test.rs", "tests/extraction_test.rs", "tests/documents_test.rs", "tests/pdf_test.rs"].filter((f) => existsSync(join(root, f))),
-].sort();
-
-const hash = createHash("sha256");
-for (const f of tracked) hash.update(f).update(readFileSync(join(root, f)));
-const digest = hash.digest("hex");
-
-let state = {};
-try {
-  state = JSON.parse(readFileSync(stateFile, "utf8"));
-} catch {
-  // first run
-}
+const digest = fingerprint(root);
+const state = readState(root);
 const say = (systemMessage) => console.log(JSON.stringify({ systemMessage }));
 
 if (state.passed === digest) process.exit(0); // nothing changed since the last pass
@@ -60,10 +33,7 @@ if (state.failed === digest) {
 
 const r = spawnSync("bash", ["scripts/verify.sh"], { cwd: root, encoding: "utf8", timeout: 28 * 60 * 1000 });
 const out = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
-const save = (next) => {
-  mkdirSync(join(root, ".kane-logs"), { recursive: true });
-  writeFileSync(stateFile, JSON.stringify({ ...state, ...next, at: new Date().toISOString() }, null, 2));
-};
+const save = (next) => saveState(root, next);
 
 if (r.status === 0) {
   save({ passed: digest, failed: null });
