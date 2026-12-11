@@ -314,6 +314,28 @@ only and are never tuned for.
 | Training families | 178 | 44/185 (23.8%) | **0/185** |
 | Held-out families | 137 | 30/135 (22.2%) | 30/135 (22.2%) |
 
+Family by family, the same training records through the engine on `main`
+and after the fixes (attacked identifiers removed):
+
+| Training family | Attack, for example | Removed by `main` | Removed now |
+|---|---|---|---|
+| name-capitals | `MARISOL OKAFOR` | 0/19 | **19/19** |
+| name-last-first | `Okafor, Marisol` in a sentence | 16/19 | **19/19** |
+| name-middle-initial | `Marisol J. Okafor` | 19/19 | 19/19 |
+| phone-bare-digits | `5085550114` | 7/18 | **18/18** |
+| phone-slash | `508/555-0114` | 18/18 | 18/18 |
+| phone-extension | `508-555-0114 ext. 204` | 18/18 | 18/18 |
+| address-capitals | `18 LARKSPUR LANE` | 7/14 | **14/14** |
+| address-abbreviated | `18 Larkspur Ln` | 13/13 | 13/13 |
+| dob-day-month-year | `4 March 1961` | 12/12 | 12/12 |
+| dob-day-first-dashes | `04-03-1961` | 12/12 | 12/12 |
+| dob-abbreviated-month | `Mar 4, 1961` | 12/12 | 12/12 |
+| email-capitals | an e-mail address in capitals | 5/5 | 5/5 |
+| mrn-label-med-rec | `Med. Rec. # 88213307` | 0/3 | **3/3** |
+| ssn-no-dashes | `SSN 987654320` | 2/3 | **3/3** |
+| decoy-terms | `Bell's palsy`, `BP 128/84` (must be kept) | kept 182/182 | kept 182/182 |
+| **All 15** | | **141/185** | **185/185** |
+
 Medical content and decoys lost: 0 of 1,938, at both stages. The training
 families are now gated in layer 1. The held-out number did not move, and
 that is the finding: each rule closes the attack it was written for, and an
