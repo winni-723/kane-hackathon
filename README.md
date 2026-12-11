@@ -62,6 +62,21 @@ identifier-shaped leftovers, and group sizes for a set of records).
 The site runs on a free instance, so the
 first request after a quiet spell can take up to a minute.
 
+## Versions
+
+| Version | What it is | Red team: attacked identifiers removed |
+|---|---|---|
+| [v1.0](https://github.com/winni-723/kane-hackathon/tree/v1.0) | The engine before the red team: the hackathon submission plus OCR for scanned PDFs | training 141/185, held-out 105/135 |
+| **v1.1 (current)** | The same app with the engine hardened against the red team: six rules for the shapes the attacker found | training **185/185**, held-out 105/135 |
+
+The page, the file readers and the OCR are the same in both; only the
+de-identification engine changed. v1.1 closed every training attack without
+losing a single medical term or decoy (0 of 1,938 at both versions). The
+held-out score did not move, and that is the honest result: a rule-based
+engine stops the attacks it has seen, not new ones. Family by family:
+[Records rewritten to get past it](#records-rewritten-to-get-past-it-red-team).
+The code as submitted at the hackathon deadline is commit `224dfb1`.
+
 ## Run it
 
 Requirements: Rust (stable) with the WebAssembly target, `wasm-bindgen-cli`
